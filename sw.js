@@ -1,5 +1,5 @@
 'use strict';
-const BASE=new URL('./',self.registration.scope), PREFIX='academy-shell:'+BASE.pathname+':', CACHE=PREFIX+'1.44', SHELL=new URL('index.html',BASE).href;
+const BASE=new URL('./',self.registration.scope), PREFIX='academy-shell:'+BASE.pathname+':', CACHE=PREFIX+'1.44-r2', SHELL=new URL('index.html',BASE).href;
 const ASSETS=["manifest.json", "manifest-test.json", "icon-192.png", "icon-512.png", "css/style.css", "js/environment.js", "js/rules137.js", "js/rules138.js", "js/lifecycle.js", "js/growth.js", "js/rules141.js", "js/legacy-core.js", "js/calendar-academy.js", "js/legacy-planning.js", "js/people-codex.js", "js/world-map.js", "js/legacy-ui.js", "js/time.js", "js/navigation.js", "js/planning.js", "js/integration137.js", "js/integration138.js", "js/travel139.js", "js/integration139.js", "js/rules140.js", "js/integration140.js", "js/integration141.js", "js/integration142.js", "js/integration143.js", "js/layout.js"].map(x=>new URL(x,BASE).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll([SHELL,...ASSETS].map(x=>new Request(x,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

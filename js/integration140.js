@@ -119,7 +119,7 @@ function statusUI140(c){let a=activeStatus140(c);return a.length?`<div class="pa
 const statusBefore140=status04;status04=c=>statusUI140(c)+statusBefore140(c);
 const hudBefore140=hudUI;hudUI=function(c){let s=activeStatus140(c);return hudBefore140(c)+(s.length?`<div class="panel mini"><button onclick="switchTab('status')">${s.map(k=>STATUS140[k][0]).join(' · ')}</button></div>`:'');};
 birthPreview136=function(d){let life=birthLife136(d),c={age:d.age,hour:0,life,race:d.race,origin:d.origin,traits:[...(d.traits||[]),...(d.gpTraits||[]),...(d.rpTraits||[])]};return `<p class="mini">기준 수명 ${highElf140(d)?1500:baseLife136(d)}년 · 예상 수명 ${ageless137(c)?'노화 없음':effectiveLife137(c)+'년'}</p>`;};
-lifePanel136=function(c){return `<div class="panel"><h3>생애 및 노화</h3><p>${lifeStage136(c)} · ${age(c)}세 / 수명 ${ageless137(c)?'노화 없음':fmt(effectiveLife137(c))+'년'}</p><p class="mini">${ageless137(c)||has95(c,'ageless')?'노화 사망 방지':'남은 예상 수명 '+fmt(Math.max(0,effectiveLife137(c)-lifeAge136(c)))+'년'}</p></div>`;};
+lifePanel136=function(c){return `<div class="panel"><h3>생애 및 노화</h3><p>${lifeStage136(c)} · ${age(c)}세 / 수명 ${ageless137(c)?'노화 없음':fmt(effectiveLife137(c))+'년'}</p></div>`;};
 // Managed backups. Every snapshot excludes the backup container. Commit to storage before changing the active UI.
 function snapshot140(x=db){const {backups140,...data}=x;return clone140(data);}
 function validNamed140(x,valid){return object140(x)&&typeof x.name==='string'&&x.name.trim().length>0&&x.name.length<=30&&valid(x.data);}
