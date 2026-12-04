@@ -39,7 +39,7 @@ const oldRealmDetail137=realmUI;
 realmUI=function(c){return oldRealmDetail137(c).replace('체인, 정령 계약, 교회 직급과 투기 전수는 후속 학문 시스템에서 실제 구현 예정.','정령 계약 및 교회 직급의 실제 성장·승급은 후속 학문 시스템에서 구현 예정.')+extraRealmUI137(c)};
 // Grade counts remain visible even when an important event interrupts long progress.
 const periodSchedule137=scheduleUI;
-scheduleUI=function(c){let p=c.lastPeriod137,counts=p?.counts||[],total=counts.reduce((a,b)=>a+b,0);return (p?`<div class="panel"><h3>최근 기간 진행 · ${p.hours}시간</h3><p class="mini">성장 활동 등급 판정 ${total}건</p>${ranks111.map(([n,col],i)=>`<span style="color:${col};display:inline-block;margin:4px">${n} ${counts[i]||0}회</span>`).join('')}</div>`:'')+periodSchedule137(c)};
+scheduleUI=function(c){return periodSchedule137(c)};
 // Include the full proposed trait catalogue without awarding unimplemented effects.
 const baseTraitPanel137=traitPanel104;
 traitPanel104=function(c){return baseTraitPanel137(c)+`<details class="panel"><summary>특성 목록 · 60종</summary>${ranks111.map(([n,col],i)=>`<h4 style="color:${col}">${n}</h4>${TRAIT_ROWS137.filter(r=>r[0]===i).map(([_,name,desc,fx,pending])=>`<p><b>${esc(name)}</b> · ${esc(TRAITS[name].desc)}${pending&&!['투기 적성','마체'].includes(name)?' · 효과 후속 구현':''}</p>`).join('')}`).join('')}</details>`};

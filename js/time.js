@@ -8,7 +8,7 @@ function blocked130(){let c=screen==='play'?char():null;return !c||document.hidd
 function updateSpeed130(){document.querySelectorAll('[data-speed130]').forEach(b=>{b.classList.toggle('primary',Number(b.dataset.speed130)===speed130);b.setAttribute('aria-pressed',String(Number(b.dataset.speed130)===speed130));});let e=document.getElementById('speedStatus130');if(e)e.textContent=speed130?`${speed130}배속 · 1배속 기준 1시간/12초`:'일시정지';}
 function setSpeed130(n){if(!SPEEDS130.includes(n))return;if(n&&blocked130()){pause130();return;}goalStop138=false;speed130=n;elapsed130=0;lastWall130=performance.now();updateSpeed130();}
 const advanceBefore130=advance;
-advance=function(...args){if(!busy130)pause130();return advanceBefore130.apply(this,args);};
+advance=function(...args){return advanceBefore130.apply(this,args);};
 const actBefore130=act;act=function(...args){if(!busy130)pause130();return actBefore130.apply(this,args);};
 const openSlotBefore130=openSlot;openSlot=function(...args){pause130();return openSlotBefore130.apply(this,args);};
 const goHomeBefore130=goHome;goHome=function(...args){pause130();return goHomeBefore130.apply(this,args);};
