@@ -98,3 +98,5 @@ summary{list-style:none!important}summary::-webkit-details-marker{display:none!i
 
 /* v1.41 */
 #app{overflow-anchor:none}.auto141{margin:8px 0}.auto141 h4{margin:8px 0;color:var(--gold)}.clocklegend{flex-wrap:wrap}.fixedPlan130 select{border-left-width:6px}
+/* v1.43: full-size clock and separate identity/location panels. */
+@media(orientation:landscape){.side108 .hud.main143{display:flex;flex-direction:column;gap:8px}.side108 .hud.main143 .clock143{width:100%;min-width:0}.side108 .hud.main143 .clock143 svg{display:block;width:100%;height:auto;max-height:none!important;max-width:380px;margin:0 auto}.side108 .speedgrid130{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side108 .speedgrid130 button{font-size:13px;min-height:38px}.identity143{font-size:18px}.main143 p{margin:4px 0}.main143 .clocklegend{display:flex!important;flex-wrap:wrap}}
