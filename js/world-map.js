@@ -29,7 +29,7 @@ const worldUIBefore120=worldUI80;
 worldUI80=function(c){let html=worldUIBefore120(c);return html.replace(/<\/details>$/,towerLore120()+'</details>');};
 
 const tickBefore120=tick;
-tick=function(c,h){let result=tickBefore120(c,h);if(result&&c.travel120&&academy(c).status==='student'&&!academicPhase(c).vac)c.travel120='academy';return result;};
+tick=function(c,h){let result=tickBefore120(c,h);return result;};
 
 let style120=document.createElement('style');
 style120.textContent='.glow120{box-shadow:0 0 0 2px #efbe54,0 0 17px #efbe54;animation:pulse120 1.8s ease-in-out infinite}@keyframes pulse120{50%{box-shadow:0 0 0 2px #fff0b3,0 0 27px #efbe54}}.worldRegion120{cursor:pointer;outline:none}.worldRegion120:hover,.worldRegion120:focus-visible,.worldRegion120.selected{stroke:#fff1ad;stroke-width:5;filter:brightness(1.15)}@media(prefers-reduced-motion:reduce){.glow120{animation:none}}';
