@@ -104,3 +104,6 @@ summary{list-style:none!important}summary::-webkit-details-marker{display:none!i
 .main143 .identity143{font-size:18px;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #374255}.main143 .clock143 svg{user-select:none;-webkit-user-select:none}
 
 .gauge110.divine147 .gaugeTrack110 i{background:#e2c977}.gauge110.divine147 b{color:#e2c977}select option:disabled{color:#7f8793}
+
+/* v1.49 RP shop */
+.rp-grid149{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}.rp-grid149>.panel{min-width:0;margin:0;padding:7px;overflow-wrap:anywhere}.rp-grid149 summary{cursor:pointer}.rp-grid149 button{width:100%;min-width:0;padding:5px;white-space:normal}

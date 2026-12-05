@@ -11,7 +11,7 @@ const FACULTIES147=Object.freeze([
 const LOCKED147=new Set(FACULTIES147.filter(r=>!r[3]).map(r=>r[0]));
 const THEORY147=['과학','의학','정치학','경제학','행정학','역사학','철학','전략학'];
 const PRAYER147='a147_prayer';
-const DIVINE_TUNE147=Object.freeze({baseDays:365,minDays:90,dailyHours:3,showHours:10,serviceInterval:45,rankCooldownDays:30,faithLoss:1.5,baseRecovery:.08});
+const DIVINE_TUNE147=Object.freeze({baseDays:365,minDays:90,dailyHours:3,showHours:10,serviceInterval:225,rankCooldownDays:30,faithLoss:1.5,baseRecovery:.08});
 // The world document fixes the church-title convention and "추기경급"; the full list was not in v1.46.
 // Provisional titles and thresholds are centralized for later replacement, not actual church positions.
 const DIVINE_RANKS147=['미입문','수련사제급','사제급','고위사제급','주교급','대주교급','추기경급','교황급'];
@@ -35,5 +35,5 @@ function finite147(x,f=0){return typeof x==='number'&&Number.isFinite(x)?x:f;}
 function majorName147(n){return MAJOR_ALIAS147[n]||n;}
 function playerMajor147(n){return FACULTIES147.some(r=>r[0]===n&&r[3]);}
 function divineRequired147(d){return Math.max(DIVINE_TUNE147.minDays,DIVINE_TUNE147.baseDays-Math.max(0,Math.floor(finite147(d.reduction))));}
-function divineTarget147(d,faithTrait=false){if(!d.unlocked)return 0;let f=d.faith*(faithTrait?1.05:1),target=1;for(let r=2;r<DIVINE_RANKS147.length;r++){if(f>=DIVINE_FAITH147[r]&&d.innerTrend>=DIVINE_GOOD147[r]&&d.outerTrend>=DIVINE_GOOD147[r])target=r;else break;}return target;}
+function divineTarget147(d,faithTrait=false){if(!d.unlocked)return 0;let f=d.faith*(faithTrait?1.05:1),target=1;for(let r=2;r<DIVINE_RANKS147.length;r++){if(f>=DIVINE_FAITH147[r]&&(d.goodTrend149??((d.innerTrend+d.outerTrend)/2))>=DIVINE_GOOD147[r])target=r;else break;}return target;}
 function philosophyBonus147(k){return PHILOSOPHY_BONUS147[PHILOSOPHY_LEVELS147.reduce((i,x,j)=>k>=x?j:i,0)];}
