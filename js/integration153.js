@@ -34,7 +34,7 @@ const stageBefore153=assessmentStage114;assessmentStage114=function(c,term,day){
 // Admission overview is display-only; keep enterExam and all gate checks unchanged.
 function admissionOverview153(c){
  let a=academy(c),g=admissionGate153(c),assassin=a.major==='암살학부',early=age(c)<15;
- const check=(name,value,ok)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #465166"><span>${name}</span><b>${value}</b><small style="color:${ok?'#8fd0a0':'#ffaaaa'};font-weight:700">${ok?'충족':'미충족'}</small></div>`;
+ const check=(name,value,ok)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${name}</span><b>${value}</b><small style="color:${ok?'var(--positive)':'var(--danger)'};font-weight:700">${ok?'충족':'미충족'}</small></div>`;
  let min=assassin?TUNE153.assassinTalent:TUNE153.talentC;
  let rows=check(assassin?'분야 무관 재능':'관련 재능',GR[g.talent]+' / '+GR[min]+' 이상',g.talent>=min);
  if(!assassin)rows+=check('능력치 평균',fmt(g.avg)+' / '+TUNE153.statC,g.avg>=TUNE153.statC);
@@ -44,7 +44,7 @@ function admissionOverview153(c){
   else{let r=admissionScore(c),talentOK=r.talent>=TUNE153.talentS,practiceOK=r.practice>=75,theoryOK=r.theory>=65;
    rows+=check('조기시험 재능 판정',GR[r.talent]+' / S 이상',talentOK)+check('조기시험 실기',fmt(r.practice)+' / 75',practiceOK)+check('조기시험 필기',fmt(r.theory)+' / 65',theoryOK);eligible=eligible&&talentOK&&practiceOK&&theoryOK;}
  }
- return `<section aria-label="입학 자격" style="margin:10px 0 0"><h3 style="font-size:16px;margin:0 0 4px">${early?'조기 입학 자격':assassin?'암살학부 입학 자격':'일반 입학 자격'}</h3>${rows}<p style="margin:8px 0 0;color:${eligible?'#8fd0a0':'#ffaaaa'};font-weight:700">${eligible?'최소 자격 충족':'최소 자격 미충족'}</p><small>${assassin?'교수 특별평가 합격 필요':'입학시험 합격 필요'}</small></section>`;
+ return `<section aria-label="입학 자격" style="margin:10px 0 0"><h3 style="font-size:16px;margin:0 0 4px">${early?'조기 입학 자격':assassin?'암살학부 입학 자격':'일반 입학 자격'}</h3>${rows}<p style="margin:8px 0 0;color:${eligible?'var(--positive)':'var(--danger)'};font-weight:700">${eligible?'최소 자격 충족':'최소 자격 미충족'}</p><small>${assassin?'교수 특별평가 합격 필요':'입학시험 합격 필요'}</small></section>`;
 }
 const academyUIBefore153=academyUI;academyUI=function(c){let a=academy(c),s=academyState153(c);if(s.expelled)return '<div class="panel"><h3>아르카디아 아카데미</h3><p>학업 부진으로 퇴출 · 재입학 불가</p><p>재학 기록과 기술은 보존됩니다. 교외 생애를 계속 진행할 수 있습니다.</p></div>'+facultyUI153(c);let h=academyUIBefore153(c);if(a.status==='applicant'){h=h.replace('</div>',admissionOverview153(c)+'</div>');return h+facultyUI153(c);}if(a.status!=='student')return h+facultyUI153(c);let term=termIndex120(c),l=s.termCredits[String(term)],r=assessmentRecord114(c,term),grade=grade153(c),days=academicElapsed120(c),status=s.shortfallStreak?'기준 미달 '+s.shortfallStreak+'학기':'정상';let details='<div class="panel"><h3>학적 · '+grade+'학년</h3><p>실제 재학 '+Math.max(0,days)+'일 · '+esc(a.major)+(a.second?' / '+esc(a.second):'')+'</p><p>학업 상태: '+status+' · 학기 '+(term+1)+'</p>'+majorProgress155(c)+'<p>학기평가: '+(r.dungeon153?r.dungeon153.cleared+'/10층':r.stages[0]?'1일차 완료':'대기')+'</p><button onclick="promotionExam153()" '+(promotionEligible153(c)?'':'disabled')+'>학년 상승 시험</button>'+(a.major==='이공계열'?'<label><input type="checkbox" '+(s.optional.magitech?'checked':'')+' onchange="toggleMagitech153(this.checked)"> 마도공학 선택교육</label>':'')+'</div>';return h+details+facultyUI153(c);};
 function facultyUI153(c){professorState153();return '';}

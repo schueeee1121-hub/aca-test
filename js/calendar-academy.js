@@ -87,7 +87,7 @@ function academicNotice120(c) {
   else { label = '개강'; remaining = ` D-${(term % 2 ? 185 : 180)-day}`; }
   return label+remaining;
 }
-assessmentCountdown114 = function(c) {let label=academicNotice120(c);return label?`<div class="mini" style="color:#e8ca91">${label}</div>`:'';};
+assessmentCountdown114 = function(c) {let label=academicNotice120(c);return label?`<div class="mini" style="color:var(--warning)">${label}</div>`:'';};
 const assessmentUIBefore120=assessmentUI114;
 assessmentUI114=function(c){let html=assessmentUIBefore120(c),label=academicNotice120(c);return label?html.replace(/<p>(?:평가 \d일차|평가까지 \d+일) · 학기 마지막 2일 · 08~17시<\/p>/,`<p>${label} · 학기 마지막 2일 · 08~17시</p>`):html;};
 
