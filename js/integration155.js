@@ -32,7 +32,7 @@ const rankBefore155=npcUI60;npcUI60=function(c,part='both'){
 // Added skill/technique entries use the existing discovered-only search, filters and cards.
 const dexRowsBefore155=dexRows138;
 dexRows138=function(k){
- let a=dexRowsBefore155(k);if(k!=='skills')return a;let d=dexState148();
+ let d=dexState148(),a=dexRowsBefore155(k);if(k!=='skills')return a;
  return a.concat([...new Set(d.aura148)].filter(k=>AURAS148[k]).map(k=>{
  let x=AURAS148[k];return {name:x.name,kind:'오러',desc:'계통: '+x.kind+' · '+x.values.map((v,i)=>ASPECT148[i]+' '+v+'/100').join(' · ')+' · '+x.desc};
  }),[...new Set(d.tech148)].filter(k=>TECH148[k]).map(k=>{let x=TECH148[k];return {name:x.name,kind:'기술',desc:(x.grade==null?'':GRADES148[x.grade]+' · ')+(x.desc||'발견한 기술')};}));
@@ -71,7 +71,7 @@ function chooseSpirit155(choice){
  let c=char(),sp=c&&sys146(c).encounter,e=c?.pendingEvents?.[0];
  if(!c||c.battle||!sp||e?.kind155!=='spirit'||e.spiritId!==sp.id||eventResolving155)return;
  if(choice==='leave'){c.pendingEvents.shift();sys146(c).encounter=null;log(c,'정령과의 조우 종료');save();render();return;}
- let allowed=withSpirit155(c,()=>choice==='approach'?canManual146(c,1):choice==='contract'&&canContract146(c));
+ let allowed=withSpirit155(c,()=>choice==='approach'?canManual146(c,4):choice==='contract'&&canContract146(c));
  if(!allowed)return;
  pause130();c.pendingEvents.shift();eventResolving155=true;let oldBatch=batching;batching=true;
  try{withSpirit155(c,()=>choice==='approach'?approachSpirit146():contractSpirit146());}
@@ -96,15 +96,17 @@ const enterExamBefore155=enterExam;
 // Old entry points may no longer bypass the location/permit restriction (including special exams).
 enterExam=function(){let c=char();if(!c||!examAvailable155(c)||c.battle||storageBlocked){notice='아르카디아 현지에서 입학시험일에만 응시할 수 있습니다.';render();return;}if(eventResolving155)return enterExamBefore155();queueExam155(c);save();render();};
 function chooseExamMajor155(v){let c=char();if(c?.pendingEvents?.[0]?.kind155==='exam'&&examAvailable155(c)&&playerMajor147(v)&&Object.hasOwn(MAJORS,v)){academy(c).major=v;save();render();}}
+function examEarlyBlocked156(c){if(age(c)>=15)return false;let a=academy(c),g=admissionGate153(c);if(!g.eligible)return true;let r=admissionScore(c);return a.major==='암살학부'?g.talent<TUNE153.talentS:r.talent<TUNE153.talentS||r.practice<75||r.theory<65;}
+function examName156(c){return academy(c).major==='암살학부'?(age(c)<15?'암살학부 조기 특별평가':'암살학부 특별평가'):age(c)<15?'특별 조기 입학시험':'정기 입학시험';}
 function chooseExam155(choice){
  let c=char(),e=c?.pendingEvents?.[0];if(!c||e?.kind155!=='exam'||eventResolving155||c.battle)return;
  if(choice==='decline'){if(examAvailable155(c))c.examDeclined155=examYear155(c);else c.examAway155=examYear155(c);c.pendingEvents.shift();save();render();return;}
- if(choice!=='take'||!examAvailable155(c)||storageBlocked||!playerMajor147(academy(c).major))return;
- let a=academy(c),before=a.attemptDay,oldBatch=batching;pause130();c.pendingEvents.shift();eventResolving155=true;batching=true;
+ if(choice!=='take'||!examAvailable155(c)||storageBlocked||!playerMajor147(academy(c).major)||examEarlyBlocked156(c))return;
+ let a=academy(c),before=a.attemptDay,examName=examName156(c),oldBatch=batching;pause130();c.pendingEvents.shift();eventResolving155=true;batching=true;
  try{enterExamBefore155();}
  finally{eventResolving155=false;batching=oldBatch;}
  if(char()===c){
-  if(a.attemptDay!==before&&a.exam){let r=a.exam;pushEvent155(c,{title:r.pass?'입학시험 합격':'입학시험 불합격',body:r.score+'점 · '+(r.rank===999?'순위 없음':r.rank+'위')+' · 장학금 '+(r.pass?a.scholarship:0)+'%'+(r.reason?' · '+r.reason:'')+(r.pass?'':' · 다음 해 2월 1일 재응시'),rarity:r.pass?Math.min(7,Math.floor(r.score/15)):0,fail:!r.pass});}
+  if(a.attemptDay!==before&&a.exam){let r=a.exam;c.pendingEvents=c.pendingEvents.filter(e=>!['아카데미 합격','입학 불합격'].includes(e.title));let resultName=examName==='정기 입학시험'?'입학시험':examName;pushEvent155(c,{title:resultName+(r.pass?' 합격':' 불합격'),body:r.score+'점 · '+(r.rank===999?'순위 없음':r.rank+'위')+' · 장학금 '+(r.pass?a.scholarship:0)+'%'+(r.reason?' · '+r.reason:'')+(r.pass?'':' · 다음 해 2월 1일 재응시'),rarity:r.pass?Math.min(7,Math.floor(r.score/15)):0,fail:!r.pass});}
   refreshEvents155(c);save();
  }render();
 }
@@ -128,13 +130,13 @@ eventUI=function(c){
  let e=c.pendingEvents?.[0];if(!e)return eventBefore155(c);
  if(e.kind155==='spirit'){
   let sp=sys146(c).encounter;if(!sp||sp.id!==e.spiritId)return eventBefore155(c);
-  let a=withSpirit155(c,()=>canManual146(c,1)),k=withSpirit155(c,()=>canContract146(c));
-  let buttons='<p>호감도 '+fmt(sp.aff)+' / 100 · '+esc(SPIRIT_SELF146[sp.rank])+'</p><p class="mini">'+(sp.aff<30?'호감도 30 이상 필요':k?'계약 시도 가능':'계약 역량·마나·계약 가능 수 또는 상태 조건 미충족')+'</p><div class="actionrow"><button onclick="chooseSpirit155(\'approach\')" '+(a?'':'disabled')+'>관계 형성 · 1시간</button><button onclick="chooseSpirit155(\'contract\')" '+(k?'':'disabled')+'>계약 시도 · 2시간</button><button onclick="chooseSpirit155(\'leave\')">떠나기</button></div>';
+  let a=withSpirit155(c,()=>canManual146(c,4)),k=withSpirit155(c,()=>canContract146(c));
+  let buttons='<p>호감도 '+fmt(sp.aff)+' / 100 · '+esc(SPIRIT_SELF146[sp.rank])+'</p><p class="mini">'+(sp.aff<30?'호감도 30 이상 필요':k?'계약 시도 가능':'계약 역량·마나·계약 가능 수 또는 상태 조건 미충족')+'</p><div class="actionrow"><button onclick="chooseSpirit155(\'approach\')" '+(a?'':'disabled')+'>관계 형성 · 4시간</button><button onclick="chooseSpirit155(\'contract\')" '+(k?'':'disabled')+'>계약 시도 · 2시간</button><button onclick="chooseSpirit155(\'leave\')">떠나기</button></div>';
   return card111(e,'dismissEvent()').replace('<button onclick="dismissEvent()">확인</button>',buttons);
  }
  if(e.kind155==='exam'){
-  let can=examAvailable155(c),a=academy(c);
-  let body=can?'<label>지원 학부<select onchange="chooseExamMajor155(this.value)">'+Object.keys(MAJORS).filter(playerMajor147).map(m=>'<option '+(a.major===m?'selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+admissionOverview153(c)+'<div class="actionrow"><button class="primary" onclick="chooseExam155(\'take\')" '+(playerMajor147(a.major)?'':'disabled')+'>시험 응시 · 4시간</button><button onclick="chooseExam155(\'decline\')">이번 시험 포기</button></div>':'<p>아르카디아 현지에 도착해야 응시할 수 있습니다.</p><button onclick="chooseExam155(\'decline\')">확인</button>';
+  let can=examAvailable155(c),a=academy(c),blocked=examEarlyBlocked156(c);e.title=examName156(c);
+  let body=can?'<label>지원 학부<select onchange="chooseExamMajor155(this.value)">'+Object.keys(MAJORS).filter(playerMajor147).map(m=>'<option '+(a.major===m?'selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+admissionOverview153(c)+'<div class="actionrow"><button class="primary" onclick="chooseExam155(\'take\')" '+(playerMajor147(a.major)&&!blocked?'':'disabled')+'>'+(a.major==='암살학부'?'특별평가':'시험 응시')+' · 4시간</button><button onclick="chooseExam155(\'decline\')">이번 시험 포기</button></div>':'<p>아르카디아 현지에 도착해야 응시할 수 있습니다.</p><button onclick="chooseExam155(\'decline\')">확인</button>';
   return card111(e,'dismissEvent()').replace('<button onclick="dismissEvent()">확인</button>',body);
  }
  return eventBefore155(c);

@@ -28,12 +28,33 @@ const realmSlotBefore150=realmSlot143;realmSlot143=function(c,k){let h=realmSlot
 const targetBefore150=divineTarget147;divineTarget147=function(d,faithTrait=false){let target=targetBefore150(d,faithTrait);return d.regrowth150>0?Math.min(target,d.rank):target;};
 const finalizeBefore150=finalizePrayerDay147;finalizePrayerDay147=function(c,d){let before=d.rank,prayed=d.todayPrayer>=DIVINE_TUNE147.dailyHours||d.excused;d.regrowth150=Number.isFinite(d.regrowth150)?Math.max(0,d.regrowth150):0;if(prayed&&d.good149>=0)d.regrowth150=Math.max(0,d.regrowth150-1);let result=finalizeBefore150(c,d);if(d.rank<before)d.regrowth150+=TUNE150.regrowthDays;sys150(c).divineRegrowth=d.regrowth150;return result;};
 function spiritKey150(id){return 'magic:'+id+':ball';}
-function spiritCan150(c,j,id){let sp=sys146(c).spirits[j],row=ELEMENTS149.find(x=>x[0]===id);if(!sp||!row||sp.element!==row[1]||energy(c).mana<=0||!canManual146(c,1))return false;let control=Math.max(0,c.stats[8]);return control>=TUNE150.spiritControl&&(sp.reserve??0)>=Math.max(1,2/(1+control/50));}
+function spiritPracticeCost156(c){return Math.max(1,2/(1+Math.max(0,c.stats[8])/50));}
+function spiritPracticeReason156(c,j,id,scheduled=false){
+ let sp=sys146(c).spirits[j],row=ELEMENTS149.find(x=>x[0]===id);
+ if(!sp||!row||sp.element!==row[1])return '해당 속성의 계약 정령 필요';
+ if(storageBlocked)return '저장 상태 확인 필요';
+ if(c.battle||c.pendingEvents?.length||inJourney139(c))return '전투·사건·여행 진행 중';
+ if(energy(c).mana<=0)return '마나 고갈';
+ if(c.stats[8]<TUNE150.spiritControl)return '마나제어력 '+TUNE150.spiritControl+' 이상 필요';
+ if(!Number.isFinite(sp.reserve))sp.reserve=spiritForceMax146(sp);
+ if(sp.reserve<spiritPracticeCost156(c))return '정령력 부족 · 필요 '+fmt(spiritPracticeCost156(c));
+ if(statusBlocks140(c,'other'))return '상태이상으로 수련 불가';
+ if(scheduled?(c.fatigue>=plan(c).threshold||c.hp<=35):c.fatigue>85)return '휴식 필요';
+ if(!scheduled&&academy(c).status==='student'&&freeHours61(c)<1)return '연속 자유시간 1시간 필요';
+ return '';
+}
+function spiritCan150(c,j,id){return !spiritPracticeReason156(c,j,id);}
 function learnSpirit150(j,id){let c=char();if(!c||!spiritCan150(c,j,id))return;let key=spiritKey150(id),s=sys150(c);if(Object.hasOwn(s.spiritMagic,key))return;manualActivity(()=>{s.spiritMagic[key]=0;revealTech148(c,'spirit:magic');revealTech148(c,'magic:'+id);revealTech148(c,key);log(c,'정령마법 · '+TECH148[key].name+' 습득');tick(c,1);},1);}
-function practiceSpirit150(j,id){let c=char(),key=spiritKey150(id);if(!c||!spiritCan150(c,j,id)||!Object.hasOwn(sys150(c).spiritMagic,key))return;manualActivity(()=>{let sp=sys146(c).spirits[j],control=Math.max(0,c.stats[8]),cost=Math.max(1,2/(1+control/50));sp.reserve=Math.max(0,sp.reserve-cost);let s=sys150(c);gainMode151(c,'spiritMagic',key,.12*(RATE[subjectRank145(c,'정령술')]||1)*(1+Math.log1p(control)/10)*(1+sp.aff/200),true);sp.mastery+=.03;academic145(c)['정령술'].mastery+=.03;c.fatigue=clamp(c.fatigue+4,0,100);log(c,'정령마법 · '+TECH148[key].name+' 연습');tick(c,1);},1);}
+function practiceSpiritHour156(c,j,id){
+ let key=spiritKey150(id),sp=sys146(c).spirits[j],control=Math.max(0,c.stats[8]);
+ sp.reserve=Math.max(0,sp.reserve-spiritPracticeCost156(c));
+ gainMode151(c,'spiritMagic',key,.12*(RATE[subjectRank145(c,'정령술')]||1)*(1+Math.log1p(control)/10)*(1+sp.aff/200),true);
+ sp.mastery+=.03;academic145(c)['정령술'].mastery+=.03;c.fatigue=clamp(c.fatigue+4,0,100);log(c,'정령마법 · '+TECH148[key].name+' 연습');return tick(c,1);
+}
+function practiceSpirit150(j,id){let c=char(),key=spiritKey150(id);if(!c||!spiritCan150(c,j,id)||!Object.hasOwn(sys150(c).spiritMagic,key))return;manualActivity(()=>practiceSpiritHour156(c,j,id),1);}
 // Old buttons from an already open panel must not raise ordinary spell mastery.
 practiceSpiritMagic146=function(j,i){let c=char(),sp=c&&sys146(c).spirits[j],row=sp&&ELEMENTS149.find(x=>x[1]===sp.element);if(!row||skillElement146(Number(i))!==sp.element)return;let id=row[0],key=spiritKey150(id);return Object.hasOwn(sys150(c).spiritMagic,key)?practiceSpirit150(j,id):learnSpirit150(j,id);};
-const oldSpiritPanel150=spiritPanel146;spiritPanel146=function(c){let h=oldSpiritPanel150(c);h=h.replace(/<div class="row"><span>정령마법 · [^<]*<\/span><button onclick="practiceSpiritMagic146\([^)]*\)"[^>]*>연습 1h<\/button><\/div>/g,'');let list=sys146(c).spirits,known=sys150(c).spiritMagic,rows=list.map((sp,j)=>{let row=ELEMENTS149.find(x=>x[1]===sp.element);if(!row)return '';let [id,,name]=row,k=spiritKey150(id),has=Object.hasOwn(known,k);return `<div class="row"><span>${esc(spiritName146(sp))} · ${esc(name)}${has?' · '+modeStage151(c,'spiritMagic',k,known[k])+' · 숙련 '+fmt(known[k]):''}</span><button onclick="${has?'practiceSpirit150':'learnSpirit150'}(${j},'${id}')" ${spiritCan150(c,j,id)?'':'disabled'}>${has?'연습':'습득'} 1h</button></div>`;}).join('');return h+`<details class="panel"><summary>정령마법 · ${Object.keys(known).length}/7</summary><p class="mini">정령의 자연력과 마나 제어력으로 발현합니다. 일반 마법 서클과 숙련도는 사용하지 않습니다.</p>${rows||'<p>계약한 정령이 없습니다.</p>'}</details>`;};
+const oldSpiritPanel150=spiritPanel146;spiritPanel146=function(c){let h=oldSpiritPanel150(c);h=h.replace(/<div class="row"><span>정령마법 · [^<]*<\/span><button onclick="practiceSpiritMagic146\([^)]*\)"[^>]*>연습 1h<\/button><\/div>/g,'');let list=sys146(c).spirits,known=sys150(c).spiritMagic,rows=list.map((sp,j)=>{let row=ELEMENTS149.find(x=>x[1]===sp.element);if(!row)return '';let [id,,name]=row,k=spiritKey150(id),has=Object.hasOwn(known,k);let reason=spiritPracticeReason156(c,j,id);return `<div class="spiritPractice156"><div class="row"><span>${esc(spiritName146(sp))} · ${esc(name)}${has?' · '+modeStage151(c,'spiritMagic',k,known[k])+' · 숙련 '+fmt(known[k]):''}</span><button onclick="${has?'practiceSpirit150':'learnSpirit150'}(${j},'${id}')" ${reason?'disabled':''}>${has?'연습':'습득'} 1h</button></div>${reason?`<small>${esc(reason)}</small>`:''}</div>`;}).join('');return h+`<details class="panel"><summary>정령마법 · ${Object.keys(known).length}/7</summary><p class="mini">정령의 자연력과 마나 제어력으로 발현합니다. 일반 마법 서클과 숙련도는 사용하지 않습니다.</p>${rows||'<p>계약한 정령이 없습니다.</p>'}</details>`;};
 function divineCan150(c,k){let d=divine147(c);return !!d.unlocked&&d.rank>=1&&DIVINE_TECH150.some(x=>x[0]===k);}
 function learnDivine150(k){let c=char();if(!c||!divineCan150(c,k)||Object.hasOwn(sys150(c).divineTech,k)||!canManual146(c,2))return;manualActivity(()=>{let s=sys150(c);s.divineTech[k]=0;revealTech148(c,TECH148[k].parent);revealTech148(c,k);log(c,TECH148[k].name+' 습득');tick(c,2);},2);}
 function useDivine150(k){let c=char(),d=c&&divine147(c),s=c&&sys150(c);if(!c||!Object.hasOwn(s.divineTech,k)||!divineCan150(c,k)||d.current<TUNE150.divineCost||!canManual146(c,1))return;manualActivity(()=>{d.current-=TUNE150.divineCost;let gained=gainMode151(c,'divineTech',k,.12*(RATE[d.compatibility]||1)*divineInsight147(c),true);academic145(c)['신성술'].mastery+=gained*.25;if(k==='divine:healing:basic')c.hp=Math.max(c.hp,Math.min(maxHP138(c),c.hp+8+Math.sqrt(s.divineTech[k])));if(k==='divine:blessing:strength'){s.blessingUntil=c.hour+3;s.blessingStrength=3+Math.floor(Math.sqrt(s.divineTech[k]));}c.fatigue=clamp(c.fatigue+3,0,100);log(c,TECH148[k].name+(k==='divine:attack:spear'?' 연습':' 사용'));tick(c,1);},1);}
@@ -76,3 +97,21 @@ for(const c of db.slots||[])if(c){rewardCircle151(c,'a',energy(c).a);rewardCircl
 
 // Prayer is the existing divine practice route; no new schedule action is introduced.
 const prayerBefore151=divinePrayerHour147;divinePrayerHour147=function(c){let before=academic145(c)['신성술'].mastery,result=prayerBefore151(c),delta=Math.max(0,academic145(c)['신성술'].mastery-before),keys=Object.keys(sys150(c).divineTech).filter(k=>divineCan150(c,k));if(delta>0)for(const k of keys)gainMode151(c,'divineTech',k,delta/keys.length);return result;};
+
+// v1.56: per-spell life plans use the same resource and growth function as manual practice.
+const SPIRIT_PLAN156=Object.fromEntries(ELEMENTS149.map(([id,el,name])=>['spiritPractice156_'+id,{id,el,name}]));
+for(const [key,x] of Object.entries(SPIRIT_PLAN156)){
+ ACT146[key]={n:'정령술',type:'spellPractice156',label:'정령마법 수련 · '+x.name,desc:'개별 정령마법·정령술 및 개별 정령 숙련도 성장',craft:false};
+ PLAN_OPTIONS.push([key,ACT146[key].label]);TRAIN_DESC51[key]=ACT146[key].desc;ACTIVITY_COLORS141[key]='#6fc4ac';
+}
+const spiritAllowedBefore156=activityAllowed146;
+activityAllowed146=function(c,key){let x=SPIRIT_PLAN156[key];return x?Object.hasOwn(sys150(c).spiritMagic,spiritKey150(x.id))&&sys146(c).spirits.some(sp=>sp.element===x.el):spiritAllowedBefore156(c,key);};
+const academicBefore156=academicHour146;
+academicHour146=function(c,key){
+ let x=SPIRIT_PLAN156[key];if(!x)return academicBefore156(c,key);
+ if(!activityAllowed146(c,key))return tick(c,1);
+ let candidates=sys146(c).spirits.map((sp,j)=>({sp,j})).filter(({sp,j})=>sp.element===x.el&&!spiritPracticeReason156(c,j,x.id,true)).sort((a,b)=>b.sp.reserve-a.sp.reserve||b.sp.rank-a.sp.rank);
+ if(!candidates.length){let matching=sys146(c).spirits.findIndex(sp=>sp.element===x.el),reason=spiritPracticeReason156(c,matching,x.id,true);warnActivity146(c,key,'정령마법 수련 중단 · '+reason);return rest(1);}
+ if(academy(c).status==='student'&&!atCampus139(c))missSchool139(c);
+ return withActivity140(c,{routine:1,focus:1,mana:1},()=>practiceSpiritHour156(c,candidates[0].j,x.id));
+};

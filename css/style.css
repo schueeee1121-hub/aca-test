@@ -117,3 +117,15 @@ summary{list-style:none!important}summary::-webkit-details-marker{display:none!i
 .eventveil .eventbox{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
 .eventbox select{max-width:100%}
 .eventbox .actionrow{flex-wrap:wrap;justify-content:center}
+
+/* v1.56: independent stacks eliminate empty shared grid tracks. */
+.statusColumns156{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.statusStack156{display:flex;flex-direction:column;gap:12px;min-width:0}
+.statusStack156>.panel,.statusStack156>details{margin:0;min-width:0}
+.statusStack156 .stats101>.grid{gap:8px}
+@media (orientation:landscape) and (min-width:1050px){
+ .content108[data-tab="status"]{display:block}
+ .statusColumns156{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+}
+.spiritPractice156{display:grid;gap:4px;margin:10px 0}
+.spiritPractice156 small{color:var(--muted)}
