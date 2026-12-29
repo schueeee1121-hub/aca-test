@@ -91,10 +91,21 @@ function loadPlan140(i){let c=char(),x=db.planPresets140[i];if(c&&x&&applyPlan14
 function deletePlan140(i){if(!db.planPresets140[i]||!confirm('이 생활계획 프리셋을 삭제하시겠습니까?'))return;db.planPresets140.splice(i,1);save();render();}
 function legacyPlanList140(c){let a=plan(c).presets130||{};return PLAN_KEYS140.flatMap(k=>(Array.isArray(a[k])?a[k]:[]).map((x,i)=>({k,i,name:x?.name||'이름 없음'})));}
 function presetUI130legacy140(c,k){let list=legacyPlanList140(c).filter(x=>x.k===k);return list.length?`<details class="panel"><summary>이전 저장 계획 (${list.length})</summary>${list.map(x=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPreset130('${k}',${x.i})">이전 계획 적용</button><button onclick="deletePreset130('${k}',${x.i})">삭제</button></div>`).join('')}</details>`:'';}
-presetUI130=presetUI130legacy140;
+presetUI130=()=>''; // 보존된 구버전 프리셋은 표시하지 않음
 // Prevent stale markup or console calls from creating new per-type presets.
 savePreset130=function(){savePlan140();};
-const scheduleUIBefore140=scheduleUI;scheduleUI=function(c){let presets=`<div class="panel"><h3>생활계획 프리셋 · ${db.planPresets140.length}/10</h3>${autoUI140(c)}<input id="planName140" maxlength="30" placeholder="프리셋 이름"><button onclick="savePlan140()" ${db.planPresets140.length>=10?'disabled':''}>전체 시간표 및 조건 저장</button>${db.planPresets140.map((x,i)=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPlan140(${i})">적용</button><button onclick="deletePlan140(${i})">삭제</button></div>`).join('')}</div>`;let html=scheduleUIBefore140(c);let period=html.match(/<div class="panel"><h3>기간별 생활계획<\/h3>[\s\S]*?<\/p><\/div>/);if(period)html=html.replace(period[0],'');let start=html.indexOf('<details class="panel plan101"');if(start>=0){let end=html.indexOf('</details>',start);/* insert directly after the plan summary, not outside it */let at=html.indexOf('</summary>',start)+10;html=html.slice(0,at)+presets+html.slice(at);}return (period?.[0]||'')+html;};
+const scheduleUIBefore140=scheduleUI;scheduleUI=function(c){
+ let html=scheduleUIBefore140(c),start=html.indexOf('<details class="panel plan101"');
+ if(start<0)return html;
+ let depth=0,end=start;
+ for(let m of html.slice(start).matchAll(/<details\b[^>]*>|<\/details>/g)){depth+=m[0][1]==='/'?-1:1;if(!depth){end=start+m.index+m[0].length;break;}}
+ if(end===start)return html;
+ let planHtml=html.slice(start,end),rest=html.slice(0,start)+html.slice(end);
+ let presets=`<div class="panel planGroup155"><h3>생활계획 프리셋 · ${db.planPresets140.length}/10</h3><input id="planName140" maxlength="30" placeholder="프리셋 이름"><button onclick="savePlan140()" ${db.planPresets140.length>=10?'disabled':''}>전체 시간표 및 조건 저장</button>${db.planPresets140.map((x,i)=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPlan140(${i})">적용</button><button onclick="deletePlan140(${i})">삭제</button></div>`).join('')}</div>`;
+ let summaryEnd=planHtml.indexOf('</summary>')+10;
+ planHtml=planHtml.slice(0,summaryEnd)+'<div class="panel planGroup155"><h3>시간표 관리</h3>'+planHtml.slice(summaryEnd,-10)+'</div><div class="panel planGroup155">'+autoUI140(c)+'</div>'+presets+'</details>';
+ return planHtml+rest;
+};
 // Character presets save selectable choices, never reroll or copy the random innate trait/seed.
 function validCreationData140(x){return object140(x)&&Object.hasOwn(RACES,x.race)&&typeof x.origin==='string'&&x.origin.length<=80&&['gpTraits','rpTraits','custom95'].every(k=>Array.isArray(x[k])&&x[k].length<=100&&x[k].every(v=>typeof v==='string'&&v.length<=100));}
 function creationSnapshot140(d){return {race:d.race,origin:d.origin,gpTraits:d.gpTraits.slice(),rpTraits:d.rpTraits.slice(),custom95:(d.custom95||[]).slice()};}

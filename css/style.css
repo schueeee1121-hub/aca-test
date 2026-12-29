@@ -107,3 +107,13 @@ summary{list-style:none!important}summary::-webkit-details-marker{display:none!i
 
 /* v1.49 RP shop */
 .rp-grid149{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}.rp-grid149>.panel{min-width:0;margin:0;padding:7px;overflow-wrap:anywhere}.rp-grid149 summary{cursor:pointer}.rp-grid149 button{width:100%;min-width:0;padding:5px;white-space:normal}
+
+/* v1.55: compact groups and readable event choices */
+.planGroup155{margin:8px 0}
+.planGroup155 h3,.planGroup155 h4{margin-top:0}
+.majorProgress155>.panel{margin:8px 0}
+.majorProgress155 progress{width:100%;height:8px;margin:4px 0 8px}
+.mapControls155{justify-content:flex-end}
+.eventveil .eventbox{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+.eventbox select{max-width:100%}
+.eventbox .actionrow{flex-wrap:wrap;justify-content:center}
