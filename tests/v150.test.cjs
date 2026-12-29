@@ -7,14 +7,14 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script src="\.\/([^\"]+)"/g)].map(x=>x[1]).filter(x=>x!=='js/layout.js');
 const data=new Map();
-function element(){return {hidden:true,style:{},appendChild(){},setAttribute(){},getAttribute(){return ''},querySelectorAll(){return []},addEventListener(){},remove(){},classList:{add(){},remove(){}},innerHTML:'',textContent:'',value:'',content:'1.57'};}
+function element(){return {hidden:true,style:{},appendChild(){},setAttribute(){},getAttribute(){return ''},querySelectorAll(){return []},addEventListener(){},remove(){},classList:{add(){},remove(){}},innerHTML:'',textContent:'',value:'',content:'1.57.1'};}
 const nodes=new Map();
-const document={title:'Arcadia',hidden:false,head:element(),body:element(),createElement:element,addEventListener(){},querySelector(q){return q==='meta[name="academy-version"]'?{content:'1.57'}:element()},querySelectorAll(){return []},getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)}};
-const ctx=vm.createContext({console,document,performance:{now:()=>0},window:{addEventListener(){}},navigator:{},location:{pathname:'/aca-test/',href:'http://localhost/aca-test/',protocol:'http:',assign(){}},history:{replaceState(){}},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},URL,Request,Response,crypto:require('node:crypto').webcrypto,fetch:async()=>({ok:true,json:async()=>({version:'1.57'})}),setInterval(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:false}},confirm(){return true},alert(){}});
+const document={title:'Arcadia',hidden:false,head:element(),body:element(),createElement:element,addEventListener(){},querySelector(q){return q==='meta[name="academy-version"]'?{content:'1.57.1'}:element()},querySelectorAll(){return []},getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)}};
+const ctx=vm.createContext({console,document,performance:{now:()=>0},window:{addEventListener(){}},navigator:{},location:{pathname:'/aca-test/',href:'http://localhost/aca-test/',protocol:'http:',assign(){}},history:{replaceState(){}},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},URL,Request,Response,crypto:require('node:crypto').webcrypto,fetch:async()=>({ok:true,json:async()=>({version:'1.57.1'})}),setInterval(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:false}},confirm(){return true},alert(){}});
 for(const file of scripts){try{vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file})}catch(e){console.error('Load failed:',file);throw e}}
 function run(code){return vm.runInContext(code,ctx)}
 function check(name,fn){fn();console.log('PASS',name)}
-check('version and cache',()=>{assert.match(html,/academy-version" content="1\.57"/);assert.match(fs.readFileSync(path.join(root,'sw.js'),'utf8'),/1\.57-r1/);assert.equal(run('PWA_VERSION'),'1.57')});
+check('version and cache',()=>{assert.match(html,/academy-version" content="1\.57\.1"/);assert.match(fs.readFileSync(path.join(root,'sw.js'),'utf8'),/1\.57\.1-r1/);assert.equal(run('PWA_VERSION'),'1.57.1')});
 const c=run('({id:"v149-test",name:"기존 생애",race:"인간",origin:"평민",sex:"남성",age:10,hour:8,stats:Array(9).fill(30),talents:Array(9).fill(5),fields:Array(FIELDS.length).fill(5),traits:[],known:[],log:[],impact:[],capBonus:Array(9).fill(0),life:80,hp:80,fatigue:0})');
 ctx.testChar=c;
 run('db.slots[0]=testChar;active=0;screen="play"');

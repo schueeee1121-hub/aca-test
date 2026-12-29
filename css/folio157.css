@@ -134,9 +134,15 @@ details>summary:hover{color:var(--accent)}
 @media(orientation:landscape) and (min-width:1140px){
  .statusColumns156{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}
 }
-@media(orientation:landscape) and (min-width:1140px) and (max-width:1400px){
- .statLedger157{grid-template-columns:1fr}
+@media(orientation:landscape) and (min-width:901px){
+ .navLinks157{gap:clamp(12px,2.8vw,38px)}
+ .navLinks157 button{flex:0 1 auto;padding-inline:12px}
 }
+.content108>details.panel:not([open]){
+ background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px;margin:0
+}
+.content108>details.panel:not([open])>summary{min-height:52px}
+.stats101 .lifeBirth1542>.panel{border-top:1px solid var(--line);padding:10px 0 0;margin:0}
 @media(orientation:landscape) and (max-width:900px){
  .navBrand157{display:none}.folioNav157{padding:0 6px;gap:4px}
  .folioNav157 button{padding:6px 5px;font-size:13px}

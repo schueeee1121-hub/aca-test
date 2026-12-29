@@ -7,10 +7,10 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script src="\.\/([^\"]+)"/g)].map(x=>x[1]).filter(x=>x!=='js/layout.js');
 const data=new Map();
-function element(){return {hidden:true,style:{},appendChild(){},setAttribute(){},getAttribute(){return ''},querySelectorAll(){return []},addEventListener(){},remove(){},classList:{add(){},remove(){}},innerHTML:'',textContent:'',value:'',content:'1.57'};}
+function element(){return {hidden:true,style:{},appendChild(){},setAttribute(){},getAttribute(){return ''},querySelectorAll(){return []},addEventListener(){},remove(){},classList:{add(){},remove(){}},innerHTML:'',textContent:'',value:'',content:'1.57.1'};}
 const nodes=new Map();
-const document={title:'Arcadia',hidden:false,head:element(),body:element(),createElement:element,addEventListener(){},querySelector(q){return q==='meta[name="academy-version"]'?{content:'1.57'}:element()},querySelectorAll(){return []},getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)}};
-const ctx=vm.createContext({console,document,performance:{now:()=>0},window:{addEventListener(){}},navigator:{},location:{pathname:'/aca-test/',href:'http://localhost/aca-test/',protocol:'http:',assign(){}},history:{replaceState(){}},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},URL,Request,Response,crypto:require('node:crypto').webcrypto,fetch:async()=>({ok:true,json:async()=>({version:'1.57'})}),setInterval(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:false}},confirm(){return true},alert(){}});
+const document={title:'Arcadia',hidden:false,head:element(),body:element(),createElement:element,addEventListener(){},querySelector(q){return q==='meta[name="academy-version"]'?{content:'1.57.1'}:element()},querySelectorAll(){return []},getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)}};
+const ctx=vm.createContext({console,document,performance:{now:()=>0},window:{addEventListener(){}},navigator:{},location:{pathname:'/aca-test/',href:'http://localhost/aca-test/',protocol:'http:',assign(){}},history:{replaceState(){}},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},URL,Request,Response,crypto:require('node:crypto').webcrypto,fetch:async()=>({ok:true,json:async()=>({version:'1.57.1'})}),setInterval(){},setTimeout(){},clearTimeout(){},matchMedia(){return {matches:false}},confirm(){return true},alert(){}});
 for(const file of scripts){try{vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file})}catch(e){console.error('Load failed:',file);throw e}}
 function run(code){return vm.runInContext(code,ctx)}
 function check(name,fn){fn();console.log('PASS',name)}
@@ -18,12 +18,12 @@ function check(name,fn){fn();console.log('PASS',name)}
 function fresh(extra=''){
  run(`db.slots[0]={id:'v155',name:'테스트',race:'인간',origin:'평민',sex:'남성',age:15,hour:8,stats:Array(9).fill(30),talents:Array(9).fill(6),fields:Array(FIELDS.length).fill(6),traits:[],known:[],log:[],impact:[],capBonus:Array(9).fill(0),life:80,hp:80,fatigue:0,gold:100,pendingEvents:[]};active=0;screen='play';var c155=char();c155.travel139=freshTravel139('forest','forest');Math.random=()=>.5;${extra}`);
 }
-check('v1.57 home and state/schedule UI',()=>{
+check('v1.57.1 home and state/schedule UI',()=>{
  fresh('plan(c155).presets130={pre:[{name:"old",activities:Array(24).fill("free")}]};planEdit70=true;scheduleOpen53=true');
  let h=run('scheduleUI(c155)');assert.ok(h.indexOf('생활 계획')<h.indexOf('자동 대응'));assert.ok(h.indexOf('자동 대응')<h.indexOf('생활계획 프리셋'));assert.doesNotMatch(h,/이전 저장 계획/);assert.match(h,/시간표 관리/);assert.match(h,/creation-desc/);assert.equal(run('plan(c155).presets130.pre[0].name'),'old');
  assert.match(run('status04(c155)'),/종족 · 인간/);assert.match(run('status04(c155)'),/traits155/);assert.doesNotMatch(run('avatar52(economy50(c155))'),/색이 있는 부위/);assert.match(run('economyUI50(c155)'),/경제/);
 });
-check('v1.57 folio navigation, HUD, and settings preserve game controls',()=>{
+check('v1.57.1 folio navigation, HUD, and settings preserve game controls',()=>{
  fresh();run('tab="status"');
  let nav=run('nav108()');assert.equal((nav.match(/onclick="switchTab/g)||[]).length,7);assert.match(nav,/aria-current="page" onclick="switchTab\('status'\)"/);
  run('tab="records"');assert.match(run('nav108()'),/aria-current="page" onclick="switchTab\('records'\)"/);
@@ -94,7 +94,7 @@ check('failed admission keeps existing gate and takes four hours',()=>{
  fresh('c155.hour=30*24+8;travel139(c155).place="academy";c155.stats.fill(1);refreshEvents155(c155)');
  let h=run('c155.hour');run('chooseExam155("take")');assert.equal(run('c155.hour'),h+4);assert.equal(run('academy(c155).status'),'applicant');assert.equal(run('academy(c155).exam.pass'),false);assert.equal(run('examAvailable155(c155)'),false);
 });
-console.log('v1.57 UI and event regression checks completed');
+console.log('v1.57.1 UI and event regression checks completed');
 
 check('ordinary event grade is hidden; actual life-plan grade remains',()=>{
  fresh();assert.doesNotMatch(run('card111({title:"정령과 조우",body:"상급 불의 정령",rarity:5},"dismissEvent()")'),/class="rank111"|class="star111"/);
